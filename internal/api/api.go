@@ -14,6 +14,8 @@ import (
 	"privex/internal/index"
 	"privex/internal/query"
 	"privex/internal/ranking"
+	"privex/internal/snippet"
+	"privex/web"
 )
 
 type Server struct {
@@ -61,6 +63,7 @@ func New(idx *index.MemoryIndex) *Server {
 	}
 }
 
+// Handler returns the HTTP handler with embedded web frontend and scrubbed API routes.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/search", s.search)
@@ -68,16 +71,21 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/document/{id}", s.document)
 	mux.HandleFunc("GET /api/stats", s.stats)
 	mux.HandleFunc("GET /healthz", s.health)
-	mux.Handle("/", http.FileServer(http.Dir("web")))
+
+	// Single binary embedded static frontend (Section 5.7)
+	mux.Handle("/", http.FileServer(http.FS(web.Content)))
+
 	return s.headers(mux)
 }
 
 func (s *Server) headers(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Strict privacy and security headers (Section 7)
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
+
 		if r.URL.Path == "/api/search" || r.URL.Path == "/api/suggest" {
 			if !s.allow(r.RemoteAddr) {
 				http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
@@ -88,6 +96,7 @@ func (s *Server) headers(next http.Handler) http.Handler {
 	})
 }
 
+// In-memory rotating salt rate limiter (Section 7 & 12)
 func (s *Server) allow(key string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -130,6 +139,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "page out of range", http.StatusBadRequest)
 		return
 	}
+
 	key := strings.ToLower(strings.Join(strings.Fields(raw), " ")) + "|" + strconv.Itoa(page)
 	s.mu.Lock()
 	if cached, ok := s.cache[key]; ok && cached.expires.After(time.Now()) {
@@ -140,7 +150,8 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 
 	parsed := s.parser.Parse(raw)
-	scored := s.ranker.Search(s.index, parsed.Terms, 20)
+	scored := s.ranker.Search(s.index, parsed.Terms, 30)
+
 	start := (page - 1) * 10
 	if start > len(scored) {
 		start = len(scored)
@@ -149,20 +160,25 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	if end > len(scored) {
 		end = len(scored)
 	}
+
 	results := make([]searchResult, 0, end-start)
 	for _, result := range scored[start:end] {
+		// Use safe HTML highlighted snippets (Section 5.6)
+		snip := snippet.Generate(result.Document.Snippet, parsed.Terms, snippet.DefaultOptions())
 		results = append(results, searchResult{
 			ID:      result.ExternalID,
 			Title:   html.EscapeString(result.Document.Title),
 			URL:     result.Document.URL,
-			Snippet: html.EscapeString(result.Document.Snippet),
+			Snippet: snip,
 			Score:   result.Score,
 		})
 	}
+
 	response := searchResponse{Results: results, TotalResults: len(scored), Page: page}
 	s.mu.Lock()
 	s.cache[key] = cachedResponse{value: response, expires: time.Now().Add(30 * time.Second)}
 	s.mu.Unlock()
+
 	writeJSON(w, response)
 }
 
@@ -192,6 +208,7 @@ func (s *Server) document(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, scanned := range s.index.GetAllDocuments() {
 		if scanned.ExternalID == id {
+			// Metadata only, no cached copies (Section 5.6)
 			writeJSON(w, map[string]any{"id": scanned.ExternalID, "title": scanned.Title, "url": scanned.URL})
 			return
 		}

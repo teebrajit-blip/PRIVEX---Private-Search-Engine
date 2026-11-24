@@ -15,39 +15,6 @@ type MemoryIndex struct {
 	nextDocID   uint32
 }
 
-// GetAllDocuments returns a snapshot of indexed document metadata.
-func (idx *MemoryIndex) GetAllDocuments() []Document {
-	idx.mu.RLock()
-	defer idx.mu.RUnlock()
-	docs := make([]Document, 0, len(idx.docs))
-	for _, doc := range idx.docs {
-		docs = append(docs, doc)
-	}
-	return docs
-}
-
-// TermCount returns the number of distinct indexed terms.
-func (idx *MemoryIndex) TermCount() int {
-	idx.mu.RLock()
-	defer idx.mu.RUnlock()
-	return len(idx.postings)
-}
-
-// ListTerms returns distinct terms in lexical order.
-func (idx *MemoryIndex) ListTerms(limit int) []string {
-	idx.mu.RLock()
-	defer idx.mu.RUnlock()
-	terms := make([]string, 0, len(idx.postings))
-	for term := range idx.postings {
-		terms = append(terms, term)
-	}
-	sort.Strings(terms)
-	if len(terms) > limit {
-		terms = terms[:limit]
-	}
-	return terms
-}
-
 // NewMemoryIndex initializes an empty in-memory index.
 func NewMemoryIndex() *MemoryIndex {
 	return &MemoryIndex{
@@ -75,7 +42,6 @@ func (idx *MemoryIndex) AddDocument(doc Document, termPositions map[string][]uin
 		if len(positions) == 0 {
 			continue
 		}
-		// Copy positions to avoid external mutations
 		posCopy := make([]uint32, len(positions))
 		copy(posCopy, positions)
 
@@ -94,6 +60,42 @@ func (idx *MemoryIndex) TotalDocs() uint32 {
 	idx.mu.RLock()
 	defer idx.mu.RUnlock()
 	return uint32(len(idx.docs))
+}
+
+// TermCount returns the number of unique terms in the vocabulary.
+func (idx *MemoryIndex) TermCount() int {
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+	return len(idx.postings)
+}
+
+// ListTerms returns up to limit sorted terms from vocabulary.
+func (idx *MemoryIndex) ListTerms(limit int) []string {
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+
+	terms := make([]string, 0, len(idx.postings))
+	for t := range idx.postings {
+		terms = append(terms, t)
+	}
+	sort.Strings(terms)
+
+	if limit > 0 && len(terms) > limit {
+		return terms[:limit]
+	}
+	return terms
+}
+
+// GetAllDocuments returns all indexed documents.
+func (idx *MemoryIndex) GetAllDocuments() []Document {
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+
+	res := make([]Document, 0, len(idx.docs))
+	for _, doc := range idx.docs {
+		res = append(res, doc)
+	}
+	return res
 }
 
 // AvgDocLength returns the average document length across all documents in the index.
@@ -151,24 +153,20 @@ func (idx *MemoryIndex) IntersectAND(terms []string) []uint32 {
 	for _, term := range terms {
 		p, ok := idx.postings[term]
 		if !ok || len(p) == 0 {
-			// One term has 0 postings, intersection is empty
 			return nil
 		}
 		lists = append(lists, termList{term: term, postings: p})
 	}
 
-	// Sort lists by length ascending (shortest list first)
 	sort.Slice(lists, func(i, j int) bool {
 		return len(lists[i].postings) < len(lists[j].postings)
 	})
 
-	// Start with shortest list's docIDs
 	candidates := make([]uint32, len(lists[0].postings))
 	for i, p := range lists[0].postings {
 		candidates[i] = p.DocID
 	}
 
-	// Intersect with remaining lists
 	for i := 1; i < len(lists); i++ {
 		other := lists[i].postings
 		matched := make([]uint32, 0, len(candidates))
@@ -220,13 +218,10 @@ func (idx *MemoryIndex) MatchPhrase(terms []string) []uint32 {
 
 	var matchingDocs []uint32
 
-	// For each common document, check if positions align sequentially
 	for _, docID := range commonDocIDs {
-		// Collect position slices for each term for this doc
 		termPositions := make([][]uint32, len(terms))
 		for i, term := range terms {
 			postings := idx.postings[term]
-			// Binary search docID in postings list
 			idxPos := sort.Search(len(postings), func(k int) bool {
 				return postings[k].DocID >= docID
 			})
@@ -243,7 +238,6 @@ func (idx *MemoryIndex) MatchPhrase(terms []string) []uint32 {
 	return matchingDocs
 }
 
-// phraseInDoc checks if any sequence of positions satisfies pos[i+1] == pos[i] + 1.
 func phraseInDoc(positions [][]uint32) bool {
 	if len(positions) == 0 {
 		return false
@@ -255,7 +249,6 @@ func phraseInDoc(positions [][]uint32) bool {
 		expectedPos := startPos + 1
 		for step := 1; step < len(positions); step++ {
 			stepPositions := positions[step]
-			// Check if expectedPos is present in stepPositions
 			idx := sort.Search(len(stepPositions), func(k int) bool {
 				return stepPositions[k] >= expectedPos
 			})

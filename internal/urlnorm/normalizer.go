@@ -3,6 +3,7 @@ package urlnorm
 import (
 	"net"
 	"net/url"
+	"sort"
 	"strings"
 )
 
@@ -10,8 +11,13 @@ var trackingParams = map[string]struct{}{
 	"fbclid": {}, "gclid": {}, "dclid": {}, "mc_cid": {}, "mc_eid": {},
 }
 
-// Normalize conservatively lowercases scheme and host, removes fragments and
-// default ports, sorts query parameters, and removes common tracking keys.
+// Normalize conservatively normalizes a URL according to Section 2, Correction #2:
+// - Lowercase scheme and host (safe)
+// - Drop fragments (#section)
+// - Remove default ports (:80 for http, :443 for https)
+// - Sort query parameters deterministically
+// - Strip tracking parameters (utm_*, fbclid, etc.)
+// - Preserves path case and trailing slashes (paths are case- and slash-sensitive)
 func Normalize(raw string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
@@ -20,9 +26,10 @@ func Normalize(raw string) (string, error) {
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return "", &url.Error{Op: "normalize", URL: raw, Err: net.InvalidAddrError("unsupported URL scheme")}
 	}
+
 	u.Scheme = strings.ToLower(u.Scheme)
 	u.Host = strings.ToLower(u.Host)
-	u.Fragment = ""
+	u.Fragment = "" // Drop fragment
 
 	host := u.Hostname()
 	port := u.Port()
@@ -31,11 +38,11 @@ func Normalize(raw string) (string, error) {
 	}
 	u.User = nil
 
+	// Strip tracking parameters and sort query keys
 	query := u.Query()
 	for key := range query {
 		lower := strings.ToLower(key)
-		if lower == "utm_source" || lower == "utm_medium" || lower == "utm_campaign" ||
-			lower == "utm_term" || lower == "utm_content" || lower == "utm_id" {
+		if strings.HasPrefix(lower, "utm_") {
 			query.Del(key)
 			continue
 		}
@@ -43,10 +50,29 @@ func Normalize(raw string) (string, error) {
 			query.Del(key)
 		}
 	}
-	u.RawQuery = query.Encode()
-	u.Path = strings.TrimSuffix(u.Path, "/")
-	if u.Path == "" {
-		u.Path = "/"
+
+	// Deterministic parameter sorting
+	if len(query) > 0 {
+		keys := make([]string, 0, len(query))
+		for k := range query {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+
+		var pairs []string
+		for _, k := range keys {
+			vals := query[k]
+			sort.Strings(vals)
+			for _, v := range vals {
+				pairs = append(pairs, url.QueryEscape(k)+"="+url.QueryEscape(v))
+			}
+		}
+		u.RawQuery = strings.Join(pairs, "&")
+	} else {
+		u.RawQuery = ""
 	}
+
+	// Note: We do NOT trim trailing slashes from path, because /page and /page/
+	// are not guaranteed to be identical on the web.
 	return u.String(), nil
 }

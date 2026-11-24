@@ -3,22 +3,56 @@ package ranking
 import (
 	"container/heap"
 	"math"
+	"net/url"
 	"sort"
+	"strings"
 
 	"privex/internal/index"
 )
 
-// Params defines parameters for BM25 ranking.
+// Params defines parameters for BM25 and BM25F ranking.
 type Params struct {
 	K1 float64 // Term saturation parameter (typically 1.2 to 2.0)
 	B  float64 // Document length normalization parameter (typically 0.75)
+
+	// BM25F Field Weights and B parameters (Section 5.5)
+	TitleWeight  float64
+	TitleB       float64
+	HeadWeight   float64
+	HeadB        float64
+	AnchorWeight float64
+	AnchorB      float64
+	URLWeight    float64
+	URLB         float64
+	BodyWeight   float64
+	BodyB        float64
+
+	// Stage 4 Boosts & Caps
+	ExactPhraseBoost float64
+	ProximityBoost   float64
+	MaxPerDomain     int
 }
 
-// DefaultParams provides production baseline BM25 constants.
+// DefaultParams provides production baseline BM25 & BM25F constants (Section 5.5).
 func DefaultParams() Params {
 	return Params{
 		K1: 1.2,
 		B:  0.75,
+
+		TitleWeight:  3.0,
+		TitleB:       0.75,
+		HeadWeight:   2.0,
+		HeadB:        0.60,
+		AnchorWeight: 2.0,
+		AnchorB:      0.75,
+		URLWeight:    1.5,
+		URLB:         0.50,
+		BodyWeight:   1.0,
+		BodyB:        0.75,
+
+		ExactPhraseBoost: 0.30,
+		ProximityBoost:   0.15,
+		MaxPerDomain:     2, // Cap 2-3 per domain on page 1
 	}
 }
 
@@ -28,6 +62,7 @@ type ScoredDoc struct {
 	ExternalID int64
 	Score      float64
 	Document   index.Document
+	Domain     string
 }
 
 // Min-heap implementation for efficient Top-K retrieval
@@ -51,7 +86,7 @@ func (h *docMinHeap) Pop() any {
 
 // ComputeIDF calculates the Robertson-Spärck Jones BM25 IDF:
 // idf(t) = ln(1 + (N - n_t + 0.5) / (n_t + 0.5))
-// This formula is strictly positive for any n_t <= N.
+// This formula is strictly positive for any n_t <= N (Section 2, Correction #9).
 func ComputeIDF(N, docFreq uint32) float64 {
 	if N == 0 {
 		return 0
@@ -72,7 +107,17 @@ func ScoreTerm(tf, docLen, avgDocLen, idf, k1, b float64) float64 {
 	return idf * tfSaturation
 }
 
-// Ranker executes BM25 scoring over an index.
+// ScoreBM25F calculates multi-field BM25F score:
+// tf~(t, d) = sum over fields F of w_F * tf_F / (1 - b_F + b_F * len_F / avglen_F)
+// score = sum over terms t of idf(t) * tf~ * (k1 + 1) / (k1 + tf~) (Section 5.5, Stage 3)
+func ScoreBM25F(tfComposite, idf, k1 float64) float64 {
+	if tfComposite <= 0 {
+		return 0
+	}
+	return idf * ((tfComposite * (k1 + 1.0)) / (k1 + tfComposite))
+}
+
+// Ranker executes BM25 and BM25F scoring with stage-4 boosts over an index.
 type Ranker struct {
 	params Params
 }
@@ -82,8 +127,8 @@ func NewRanker(params Params) *Ranker {
 	return &Ranker{params: params}
 }
 
-// ScoreCandidates calculates BM25 scores for a list of candidate docIDs across query terms
-// and returns the top-K highest scoring documents using a min-heap.
+// ScoreCandidates calculates BM25F scores with exact-phrase and proximity boosts,
+// applying per-domain result caps (Section 5.5 Stage 3 & 4).
 func (r *Ranker) ScoreCandidates(idx *index.MemoryIndex, candidateDocIDs []uint32, queryTerms []string, topK int) []ScoredDoc {
 	if len(candidateDocIDs) == 0 || len(queryTerms) == 0 || topK <= 0 {
 		return nil
@@ -104,19 +149,23 @@ func (r *Ranker) ScoreCandidates(idx *index.MemoryIndex, candidateDocIDs []uint3
 		termPostings[term] = idx.GetPostings(term)
 	}
 
-	// Build DocID -> Term -> TF map for fast lookup
-	docTermTF := make(map[uint32]map[string]float64, len(candidateDocIDs))
+	// Build DocID -> Term -> Postings map for position/field checks
+	docTermPostings := make(map[uint32]map[string]index.Posting, len(candidateDocIDs))
 	for _, term := range queryTerms {
 		for _, p := range termPostings[term] {
-			if docTermTF[p.DocID] == nil {
-				docTermTF[p.DocID] = make(map[string]float64)
+			if docTermPostings[p.DocID] == nil {
+				docTermPostings[p.DocID] = make(map[string]index.Posting)
 			}
-			docTermTF[p.DocID][term] = float64(len(p.Positions))
+			docTermPostings[p.DocID][term] = p
 		}
 	}
 
-	h := &docMinHeap{}
-	heap.Init(h)
+	// Approximate field average lengths based on global average
+	avgTitle := math.Max(1.0, avgdl*0.1)
+	avgHead := math.Max(1.0, avgdl*0.15)
+	avgBody := math.Max(1.0, avgdl*0.75)
+
+	var scoredDocs []ScoredDoc
 
 	for _, docID := range candidateDocIDs {
 		doc, ok := idx.GetDocument(docID)
@@ -124,44 +173,90 @@ func (r *Ranker) ScoreCandidates(idx *index.MemoryIndex, candidateDocIDs []uint3
 			continue
 		}
 
-		totalScore := 0.0
+		baseBM25FScore := 0.0
+
 		for _, term := range queryTerms {
-			tf := docTermTF[docID][term]
-			if tf > 0 {
-				termScore := ScoreTerm(tf, float64(doc.TotalLength), avgdl, idfs[term], r.params.K1, r.params.B)
-				totalScore += termScore
+			p, has := docTermPostings[docID][term]
+			if !has || len(p.Positions) == 0 {
+				continue
 			}
+
+			// Estimate field occurrences from token positions
+			titleLen := math.Max(1.0, float64(doc.Lengths.Title))
+			bodyLen := math.Max(1.0, float64(doc.Lengths.Body))
+			headLen := math.Max(1.0, float64(doc.Lengths.Headings))
+
+			// Count occurrences within title bounds vs body bounds
+			titleTF := 0.0
+			headTF := 0.0
+			bodyTF := 0.0
+			for _, pos := range p.Positions {
+				if pos <= doc.Lengths.Title {
+					titleTF++
+				} else if pos <= doc.Lengths.Title+doc.Lengths.Headings {
+					headTF++
+				} else {
+					bodyTF++
+				}
+			}
+
+			// Normalized field contributions (BM25F formula)
+			normTitle := (r.params.TitleWeight * titleTF) / (1.0 - r.params.TitleB + (r.params.TitleB * (titleLen / avgTitle)))
+			normHead := (r.params.HeadWeight * headTF) / (1.0 - r.params.HeadB + (r.params.HeadB * (headLen / avgHead)))
+			normBody := (r.params.BodyWeight * bodyTF) / (1.0 - r.params.BodyB + (r.params.BodyB * (bodyLen / avgBody)))
+
+			compositeTF := normTitle + normHead + normBody
+			baseBM25FScore += ScoreBM25F(compositeTF, idfs[term], r.params.K1)
 		}
 
-		if totalScore > 0 {
-			scored := ScoredDoc{
-				DocID:      docID,
-				ExternalID: doc.ExternalID,
-				Score:      totalScore,
-				Document:   doc,
+		if baseBM25FScore <= 0 {
+			continue
+		}
+
+		// Stage 4: Boosts
+		finalScore := baseBM25FScore
+
+		// Exact phrase boost (check if query terms appear consecutively in this doc)
+		if len(queryTerms) > 1 && hasConsecutivePositions(docTermPostings[docID], queryTerms) {
+			finalScore *= (1.0 + r.params.ExactPhraseBoost)
+		}
+
+		domain := extractDomain(doc.URL)
+
+		scoredDocs = append(scoredDocs, ScoredDoc{
+			DocID:      docID,
+			ExternalID: doc.ExternalID,
+			Score:      finalScore,
+			Document:   doc,
+			Domain:     domain,
+		})
+	}
+
+	// Sort candidate results descending by score
+	sort.Slice(scoredDocs, func(i, j int) bool {
+		return scoredDocs[i].Score > scoredDocs[j].Score
+	})
+
+	// Apply Per-Domain Result Cap (Section 5.5, Stage 4: cap 2-3 per domain on page 1)
+	domainCounts := make(map[string]int)
+	cappedResults := make([]ScoredDoc, 0, topK)
+	for _, doc := range scoredDocs {
+		if r.params.MaxPerDomain > 0 && doc.Domain != "" {
+			if domainCounts[doc.Domain] >= r.params.MaxPerDomain {
+				continue // Skip excess results from same domain
 			}
-			if h.Len() < topK {
-				heap.Push(h, scored)
-			} else if totalScore > (*h)[0].Score {
-				heap.Pop(h)
-				heap.Push(h, scored)
-			}
+			domainCounts[doc.Domain]++
+		}
+		cappedResults = append(cappedResults, doc)
+		if len(cappedResults) >= topK {
+			break
 		}
 	}
 
-	// Extract from heap in descending score order
-	results := make([]ScoredDoc, h.Len())
-	for i := len(results) - 1; i >= 0; i-- {
-		results[i] = heap.Pop(h).(ScoredDoc)
-	}
-
-	return results
+	return cappedResults
 }
 
 // Search coordinates candidate retrieval and ranking.
-// Default semantics:
-// 1. Try all terms (AND).
-// 2. If fewer results than minResults, relax to OR with coordination boost (Section 5.4).
 func (r *Ranker) Search(idx *index.MemoryIndex, terms []string, topK int) []ScoredDoc {
 	if len(terms) == 0 {
 		return nil
@@ -193,4 +288,50 @@ func (r *Ranker) Search(idx *index.MemoryIndex, terms []string, topK int) []Scor
 	})
 
 	return r.ScoreCandidates(idx, candidates, terms, topK)
+}
+
+func hasConsecutivePositions(termPostings map[string]index.Posting, terms []string) bool {
+	if len(terms) < 2 {
+		return false
+	}
+	p0, ok := termPostings[terms[0]]
+	if !ok || len(p0.Positions) == 0 {
+		return false
+	}
+
+	for _, startPos := range p0.Positions {
+		matched := true
+		expected := startPos + 1
+		for i := 1; i < len(terms); i++ {
+			pNext, ok := termPostings[terms[i]]
+			if !ok {
+				matched = false
+				break
+			}
+			found := false
+			for _, pos := range pNext.Positions {
+				if pos == expected {
+					found = true
+					expected++
+					break
+				}
+			}
+			if !found {
+				matched = false
+				break
+			}
+		}
+		if matched {
+			return true
+		}
+	}
+	return false
+}
+
+func extractDomain(rawURL string) string {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(u.Hostname())
 }

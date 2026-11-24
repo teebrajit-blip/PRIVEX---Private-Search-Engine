@@ -28,15 +28,6 @@ func TestIDFAlwaysPositive(t *testing.T) {
 }
 
 func TestBM25HandComputedExample(t *testing.T) {
-	// Section 8 (Evaluation Plan): BM25 scores verified against hand-computed example.
-	// N = 2, doc1 len = 5, doc2 len = 4. avgdl = 4.5.
-	// term 'search' in doc1 with tf = 2, df = 1.
-	// idf = ln(1 + (2 - 1 + 0.5)/(1 + 0.5)) = ln(1 + 1) = ln(2) approx 0.693147
-	// k1 = 1.2, b = 0.75
-	// lenNorm = 1 - 0.75 + 0.75 * (5.0 / 4.5) = 0.25 + 0.833333333 = 1.083333333
-	// saturation = (2.0 * 2.2) / (2.0 + 1.2 * 1.083333333) = 4.4 / (2.0 + 1.3) = 4.4 / 3.3 = 4/3
-	// expected score = ln(2) * (4.0 / 3.0) approx 0.92419624
-
 	N := uint32(2)
 	df := uint32(1)
 	tf := 2.0
@@ -58,47 +49,92 @@ func TestBM25HandComputedExample(t *testing.T) {
 	}
 }
 
-func TestRankerTopK(t *testing.T) {
+func TestBM25FTitleWeightOverBody(t *testing.T) {
 	idx := index.NewMemoryIndex()
 
+	// Doc 1: term "golang" is in Title
 	idx.AddDocument(index.Document{
-		ExternalID:  1,
-		Title:       "Low occurrence",
-		TotalLength: 10,
+		ExternalID: 1,
+		URL:        "https://example.com/doc1",
+		Title:      "golang",
+		Lengths: index.FieldLengths{
+			Title: 1,
+			Body:  10,
+			Total: 11,
+		},
+		TotalLength: 11,
+	}, map[string][]uint32{
+		"golang": {1}, // pos 1 = title
+	})
+
+	// Doc 2: term "golang" is in Body
+	idx.AddDocument(index.Document{
+		ExternalID: 2,
+		URL:        "https://example.com/doc2",
+		Title:      "documentation",
+		Lengths: index.FieldLengths{
+			Title: 1,
+			Body:  10,
+			Total: 11,
+		},
+		TotalLength: 11,
+	}, map[string][]uint32{
+		"golang": {5}, // pos 5 = body
+	})
+
+	ranker := NewRanker(DefaultParams())
+	results := ranker.Search(idx, []string{"golang"}, 2)
+
+	if len(results) != 2 {
+		t.Fatalf("expected 2 results, got %d", len(results))
+	}
+
+	// Doc 1 (match in title) must outrank Doc 2 (match in body) due to BM25F title weight
+	if results[0].ExternalID != 1 {
+		t.Errorf("expected Doc 1 (title match) to rank first, got Doc %d", results[0].ExternalID)
+	}
+	if results[0].Score <= results[1].Score {
+		t.Errorf("expected title score (%f) > body score (%f)", results[0].Score, results[1].Score)
+	}
+}
+
+func TestDomainCap(t *testing.T) {
+	idx := index.NewMemoryIndex()
+
+	// Add 3 documents from the same domain
+	for i := 1; i <= 3; i++ {
+		idx.AddDocument(index.Document{
+			ExternalID:  int64(i),
+			URL:         "https://spammydomain.com/page",
+			TotalLength: 5,
+		}, map[string][]uint32{
+			"privacy": {1},
+		})
+	}
+
+	// Add 1 document from another domain
+	idx.AddDocument(index.Document{
+		ExternalID:  4,
+		URL:         "https://otherdomain.org/page",
+		TotalLength: 5,
 	}, map[string][]uint32{
 		"privacy": {1},
 	})
 
-	idx.AddDocument(index.Document{
-		ExternalID:  2,
-		Title:       "High occurrence short doc",
-		TotalLength: 5,
-	}, map[string][]uint32{
-		"privacy": {1, 3, 5},
-	})
+	params := DefaultParams()
+	params.MaxPerDomain = 2 // Cap 2 per domain
+	ranker := NewRanker(params)
 
-	idx.AddDocument(index.Document{
-		ExternalID:  3,
-		Title:       "High occurrence long doc",
-		TotalLength: 20,
-	}, map[string][]uint32{
-		"privacy": {1, 5, 10},
-	})
+	results := ranker.Search(idx, []string{"privacy"}, 10)
 
-	ranker := NewRanker(DefaultParams())
-	results := ranker.Search(idx, []string{"privacy"}, 3)
-
-	if len(results) != 3 {
-		t.Fatalf("expected 3 results, got %d", len(results))
+	spammydomainCount := 0
+	for _, res := range results {
+		if res.Domain == "spammydomain.com" {
+			spammydomainCount++
+		}
 	}
 
-	// Doc 2 should rank highest due to higher TF (3) and shorter document length (5)
-	if results[0].ExternalID != 2 {
-		t.Errorf("expected top result to be Doc 2, got %d", results[0].ExternalID)
-	}
-
-	// Scores should strictly decrease
-	if results[0].Score < results[1].Score || results[1].Score < results[2].Score {
-		t.Errorf("results not strictly sorted descending: %v", results)
+	if spammydomainCount > 2 {
+		t.Errorf("expected at most 2 results from spammydomain.com, got %d", spammydomainCount)
 	}
 }
