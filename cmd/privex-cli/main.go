@@ -138,6 +138,10 @@ func indexDocument(idx *index.MemoryIndex, analyzer *analysis.Analyzer, d Corpus
 func runQuery(idx *index.MemoryIndex, ranker *ranking.Ranker, parser *query.Parser, rawQuery string, topK int) {
 	start := time.Now()
 	pq := parser.Parse(rawQuery)
+	if pq.HasBooleans {
+		fmt.Println("Boolean operators are not supported; use terms and quoted phrases.")
+		return
+	}
 
 	var results []ranking.ScoredDoc
 

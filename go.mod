@@ -1,11 +1,11 @@
 module privex
 
-go 1.22
+go 1.24.0
 
 require (
 	github.com/jackc/pgx/v5 v5.7.6
-	golang.org/x/net v0.25.0
-	golang.org/x/text v0.23.0
+	golang.org/x/net v0.47.0
+	golang.org/x/text v0.32.0
 )
 
 require (

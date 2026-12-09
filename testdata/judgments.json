@@ -3,8 +3,316 @@
     "query": "bm25 ranking",
     "rankings": {
       "1": 1,
-      "2": 3,
-      "3": 1
+      "2": 3
+    }
+  },
+  {
+    "query": "privacy architecture",
+    "rankings": {
+      "1": 2,
+      "3": 3
+    }
+  },
+  {
+    "query": "crawler frontier",
+    "rankings": {
+      "5": 3
+    }
+  },
+  {
+    "query": "immutable segments",
+    "rankings": {
+      "4": 3
+    }
+  },
+  {
+    "query": "privacy search",
+    "rankings": {
+      "1": 2,
+      "3": 3
+    }
+  },
+  {
+    "query": "ssrf crawler",
+    "rankings": {
+      "5": 3
+    }
+  },
+  {
+    "query": "inverted index",
+    "rankings": {
+      "6": 3,
+      "7": 3,
+      "8": 2,
+      "9": 2,
+      "10": 1
+    }
+  },
+  {
+    "query": "phrase search",
+    "rankings": {
+      "11": 3,
+      "12": 3,
+      "13": 2,
+      "14": 2,
+      "15": 1
+    }
+  },
+  {
+    "query": "porter stemmer tokenization",
+    "rankings": {
+      "16": 3,
+      "17": 3,
+      "18": 2,
+      "19": 2,
+      "20": 1
+    }
+  },
+  {
+    "query": "ndcg mrr evaluation",
+    "rankings": {
+      "21": 3,
+      "22": 3,
+      "23": 2,
+      "24": 2,
+      "25": 1
+    }
+  },
+  {
+    "query": "top k min heap",
+    "rankings": {
+      "26": 3,
+      "27": 3,
+      "28": 2,
+      "29": 2,
+      "30": 1
+    }
+  },
+  {
+    "query": "ssrf robots crawler",
+    "rankings": {
+      "31": 3,
+      "32": 3,
+      "33": 2,
+      "34": 2,
+      "35": 1
+    }
+  },
+  {
+    "query": "html content extractor",
+    "rankings": {
+      "36": 3,
+      "37": 3,
+      "38": 2,
+      "39": 2,
+      "40": 1
+    }
+  },
+  {
+    "query": "go http server concurrency",
+    "rankings": {
+      "41": 3,
+      "42": 3,
+      "43": 2,
+      "44": 2,
+      "45": 1
+    }
+  },
+  {
+    "query": "query privacy no logging",
+    "rankings": {
+      "46": 3,
+      "47": 3,
+      "48": 2,
+      "49": 2,
+      "50": 1
+    }
+  },
+  {
+    "query": "lsm segment compaction",
+    "rankings": {
+      "51": 3,
+      "52": 3,
+      "53": 2,
+      "54": 2,
+      "55": 1
+    }
+  },
+  {
+    "query": "postgresql document metadata",
+    "rankings": {
+      "56": 3,
+      "57": 3,
+      "58": 2,
+      "59": 2,
+      "60": 1
+    }
+  },
+  {
+    "query": "docker container deployment",
+    "rankings": {
+      "61": 3,
+      "62": 3,
+      "63": 2,
+      "64": 2,
+      "65": 1
+    }
+  },
+  {
+    "query": "bm25 k1 b saturation",
+    "rankings": {
+      "66": 3,
+      "67": 3,
+      "68": 2,
+      "69": 2,
+      "70": 1
+    }
+  },
+  {
+    "query": "search suggestions prefix",
+    "rankings": {
+      "71": 3,
+      "72": 2,
+      "73": 2,
+      "74": 1
+    }
+  },
+  {
+    "query": "single node search tradeoffs",
+    "rankings": {
+      "75": 3,
+      "76": 3,
+      "77": 2,
+      "78": 2
+    }
+  },
+  {
+    "query": "inverted index positional postings",
+    "rankings": {
+      "1": 2,
+      "6": 2,
+      "10": 1,
+      "11": 1,
+      "14": 1,
+      "56": 1,
+      "59": 1
+    }
+  },
+  {
+    "query": "bm25f field weights",
+    "rankings": {
+      "2": 2,
+      "37": 3,
+      "59": 2,
+      "67": 3,
+      "70": 1
+    }
+  },
+  {
+    "query": "privacy referer noopener",
+    "rankings": {
+      "3": 2,
+      "47": 2
+    }
+  },
+  {
+    "query": "immutable segments compaction",
+    "rankings": {
+      "4": 3,
+      "17": 1,
+      "51": 3,
+      "52": 2,
+      "54": 1
+    }
+  },
+  {
+    "query": "ssrf dns private ip",
+    "rankings": {
+      "5": 2,
+      "31": 2,
+      "34": 2
+    }
+  },
+  {
+    "query": "varint delta encoding",
+    "rankings": {
+      "4": 2,
+      "7": 2
+    }
+  },
+  {
+    "query": "html snippet escaping",
+    "rankings": {
+      "15": 2,
+      "38": 2,
+      "60": 1
+    }
+  },
+  {
+    "query": "go binary embed ui",
+    "rankings": {
+      "44": 3,
+      "50": 1,
+      "54": 1,
+      "61": 1,
+      "72": 1
+    }
+  },
+  {
+    "query": "rate limiting ip salt",
+    "rankings": {
+      "5": 1,
+      "43": 2,
+      "48": 1
+    }
+  },
+  {
+    "query": "postgresql json corpus",
+    "rankings": {
+      "56": 1,
+      "58": 1,
+      "59": 2
+    }
+  },
+  {
+    "query": "docker compose healthcheck",
+    "rankings": {
+      "62": 2,
+      "63": 1
+    }
+  },
+  {
+    "query": "unit test bm25 score",
+    "rankings": {
+      "1": 1,
+      "2": 1,
+      "19": 1,
+      "24": 1,
+      "27": 1,
+      "37": 1,
+      "59": 1,
+      "60": 1,
+      "66": 1,
+      "67": 1,
+      "69": 3,
+      "70": 1
+    }
+  },
+  {
+    "query": "autocomplete prefix vocabulary",
+    "rankings": {
+      "54": 1,
+      "71": 3,
+      "72": 2,
+      "73": 1,
+      "74": 1
+    }
+  },
+  {
+    "query": "single node architecture tradeoffs",
+    "rankings": {
+      "75": 1,
+      "78": 1
     }
   }
 ]

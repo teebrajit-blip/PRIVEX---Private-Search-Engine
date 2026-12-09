@@ -10,7 +10,7 @@
       "id": 2,
       "url": "https://privex.local/docs/bm25",
       "title": "BM25 and BM25F Ranking Explained",
-      "body": "Okapi BM25 is a non-linear term saturation ranking algorithm based on the Robertson-Spärck Jones probabilistic retrieval model. BM25F extends this by weighting multiple fields such as title, headings, and body text before saturation."
+      "body": "Okapi BM25 is a non-linear term saturation ranking algorithm based on the Robertson-Sp\u00e4rck Jones probabilistic retrieval model. BM25F extends this by weighting multiple fields such as title, headings, and body text before saturation."
     },
     {
       "id": 3,
@@ -29,6 +29,1476 @@
       "url": "https://privex.local/docs/crawler",
       "title": "Polite Web Crawler and Frontier",
       "body": "The crawler frontier maintains per-host queues with polite rate limiting and honors robots.txt directives. Built-in SSRF guards resolve DNS to block loopback, private, and cloud metadata IP ranges on every request and redirect."
+    },
+    {
+      "id": 6,
+      "url": "https://privex.local/docs/inverted-index/1",
+      "title": "Inverted Index Data Structures in Go",
+      "body": "An inverted index maps normalized terms to sorted posting lists of document identifiers and term frequencies. Positional postings also record token offsets for phrase matching."
+    },
+    {
+      "id": 7,
+      "url": "https://privex.local/docs/inverted-index/2",
+      "title": "Posting List Compression with Varints",
+      "body": "Delta encoding consecutive document IDs reduces posting list memory footprint. Variable-byte integer encoding allows fast sequential decoding during query evaluation."
+    },
+    {
+      "id": 8,
+      "url": "https://privex.local/docs/inverted-index/3",
+      "title": "Skip Lists in Posting Intersection",
+      "body": "Adding skip pointers to long posting lists accelerates conjunctive query intersection by jumping over non-matching document blocks."
+    },
+    {
+      "id": 9,
+      "url": "https://privex.local/docs/inverted-index/4",
+      "title": "Term Dictionary Lookup Strategies",
+      "body": "A hash-based or trie-based term dictionary maps stemmed tokens to posting list offsets in memory or on disk."
+    },
+    {
+      "id": 10,
+      "url": "https://privex.local/docs/inverted-index/5",
+      "title": "In-Memory Write Buffer Architecture",
+      "body": "Incoming documents are buffered in a thread-safe in-memory inverted index protected by a read-write mutex before flushing."
+    },
+    {
+      "id": 11,
+      "url": "https://privex.local/docs/phrase-search/1",
+      "title": "Positional Postings for Phrase Search",
+      "body": "Exact phrase search verifies that consecutive query terms appear at adjacent token positions within the same document."
+    },
+    {
+      "id": 12,
+      "url": "https://privex.local/docs/phrase-search/2",
+      "title": "Proximity Scoring and Slop Matching",
+      "body": "Beyond exact phrase search, proximity scoring boosts documents where query terms appear within a small window of positions."
+    },
+    {
+      "id": 13,
+      "url": "https://privex.local/docs/phrase-search/3",
+      "title": "Query Parser for Quoted Phrases",
+      "body": "The query parser splits raw user input into plain terms and quoted phrase clauses before passing tokens to the shared analyzer."
+    },
+    {
+      "id": 14,
+      "url": "https://privex.local/docs/phrase-search/4",
+      "title": "Biword Indexing vs Positional Indexes",
+      "body": "While biword indexes speed up two-word phrases, full positional postings support arbitrary-length phrase queries without exponential index growth."
+    },
+    {
+      "id": 15,
+      "url": "https://privex.local/docs/phrase-search/5",
+      "title": "Snippet Highlighting for Phrase Matches",
+      "body": "Result snippets locate the densest window containing matched query terms and phrase spans while escaping HTML output."
+    },
+    {
+      "id": 16,
+      "url": "https://privex.local/docs/porter-stemming/1",
+      "title": "Porter Stemming Algorithm for English",
+      "body": "The Porter stemmer iteratively strips common English suffixes so inflected forms like running and runs normalize to the same root stem."
+    },
+    {
+      "id": 17,
+      "url": "https://privex.local/docs/porter-stemming/2",
+      "title": "Unicode Tokenization and Case Folding",
+      "body": "A Unicode-aware tokenizer segments text on word boundaries, folds characters to lowercase, and strips punctuation before stemming."
+    },
+    {
+      "id": 18,
+      "url": "https://privex.local/docs/porter-stemming/3",
+      "title": "Shared Analyzer Consistency",
+      "body": "Using the exact same analyzer pipeline during both indexing and querying prevents silent recall failures caused by mismatched tokenization."
+    },
+    {
+      "id": 19,
+      "url": "https://privex.local/docs/porter-stemming/4",
+      "title": "Stopword Handling in BM25",
+      "body": "Modern BM25 implementations often retain stopwords in positional indexes because IDF naturally downweights frequent terms while preserving phrase accuracy."
+    },
+    {
+      "id": 20,
+      "url": "https://privex.local/docs/porter-stemming/5",
+      "title": "Diacritics and Normalization Rules",
+      "body": "Text normalization standardizes apostrophes, hyphens, and accented characters so queries match consistently across varied documents."
+    },
+    {
+      "id": 21,
+      "url": "https://privex.local/docs/ir-metrics/1",
+      "title": "Evaluating Search Quality with nDCG",
+      "body": "Normalized Discounted Cumulative Gain measures ranking quality using graded relevance labels and logarithmic position discounts."
+    },
+    {
+      "id": 22,
+      "url": "https://privex.local/docs/ir-metrics/2",
+      "title": "Mean Reciprocal Rank for Navigational Queries",
+      "body": "MRR averages the reciprocal rank of the first relevant result across a benchmark suite of judged queries."
+    },
+    {
+      "id": 23,
+      "url": "https://privex.local/docs/ir-metrics/3",
+      "title": "Precision at K and Mean Average Precision",
+      "body": "Precision at 10 evaluates top-page relevance while MAP integrates precision across all recall levels for each query."
+    },
+    {
+      "id": 24,
+      "url": "https://privex.local/docs/ir-metrics/4",
+      "title": "Building a Relevance Judgment Set",
+      "body": "A curated set of 30 to 50 queries with graded relevance judgments enables reproducible regression testing when tuning BM25 parameters."
+    },
+    {
+      "id": 25,
+      "url": "https://privex.local/docs/ir-metrics/5",
+      "title": "Offline IR Benchmarking Harness",
+      "body": "Running an automated evaluation harness after analyzer or ranker changes catches ranking regressions before deployment."
+    },
+    {
+      "id": 26,
+      "url": "https://privex.local/docs/topk-heap/1",
+      "title": "Top-K Selection with a Min-Heap",
+      "body": "Instead of sorting every matching document, maintaining a fixed-size min-heap of size K keeps memory and comparison overhead bounded."
+    },
+    {
+      "id": 27,
+      "url": "https://privex.local/docs/topk-heap/2",
+      "title": "WAND and MaxScore Pruning",
+      "body": "Dynamic pruning algorithms like WAND skip documents whose upper-bound BM25 score cannot beat the current min-heap threshold."
+    },
+    {
+      "id": 28,
+      "url": "https://privex.local/docs/topk-heap/3",
+      "title": "Bounded Priority Queue in Go",
+      "body": "Go's container/heap interface makes implementing a zero-allocation top-K min-heap straightforward for search result ranking."
+    },
+    {
+      "id": 29,
+      "url": "https://privex.local/docs/topk-heap/4",
+      "title": "Pagination and Result Caching",
+      "body": "Short-lived TTL caching of top-K search responses avoids recomputing identical queries across paginated requests."
+    },
+    {
+      "id": 30,
+      "url": "https://privex.local/docs/topk-heap/5",
+      "title": "Domain Diversity Caps in Ranking",
+      "body": "Limiting the maximum number of results per domain prevents a single host from dominating the top-K search page."
+    },
+    {
+      "id": 31,
+      "url": "https://privex.local/docs/ssrf-crawler/1",
+      "title": "SSRF Protection in Web Crawlers",
+      "body": "A secure HTTP fetcher resolves hostnames before connecting and blocks loopback, link-local, and RFC1918 private IP addresses."
+    },
+    {
+      "id": 32,
+      "url": "https://privex.local/docs/ssrf-crawler/2",
+      "title": "Respecting Robots.txt and Crawl-Delay",
+      "body": "Polite crawlers parse robots.txt rules per host and enforce crawl-delay intervals to avoid overloading origin servers."
+    },
+    {
+      "id": 33,
+      "url": "https://privex.local/docs/ssrf-crawler/3",
+      "title": "Per-Host Politeness Queues",
+      "body": "A URL frontier separates discovery priority from host-level scheduling so concurrent workers never hammer a single domain."
+    },
+    {
+      "id": 34,
+      "url": "https://privex.local/docs/ssrf-crawler/4",
+      "title": "Redirect Validation Against DNS Rebinding",
+      "body": "Checking resolved IP addresses on every HTTP redirect prevents attackers from bypassing SSRF filters via 302 redirects."
+    },
+    {
+      "id": 35,
+      "url": "https://privex.local/docs/ssrf-crawler/5",
+      "title": "URL Normalization and Deduplication",
+      "body": "Canonicalizing schemes, trailing slashes, and default ports prevents crawling duplicate URLs."
+    },
+    {
+      "id": 36,
+      "url": "https://privex.local/docs/html-extraction/1",
+      "title": "Content Density HTML Extraction",
+      "body": "Extracting main article text from raw HTML strips script, style, and navigation boilerplate using text-to-tag density heuristics."
+    },
+    {
+      "id": 37,
+      "url": "https://privex.local/docs/html-extraction/2",
+      "title": "Extracting Title, Headings, and Links",
+      "body": "A structured HTML parser separates page titles, heading tags, anchor text, and body paragraphs for BM25F field weighting."
+    },
+    {
+      "id": 38,
+      "url": "https://privex.local/docs/html-extraction/3",
+      "title": "XSS-Safe Snippet Generation",
+      "body": "Search snippets must HTML-escape extracted document text before wrapping matched query tokens in highlight tags."
+    },
+    {
+      "id": 39,
+      "url": "https://privex.local/docs/html-extraction/4",
+      "title": "Handling Malformed Markup in Go",
+      "body": "Using golang.org/x/net/html provides spec-compliant tokenization even on broken real-world web pages."
+    },
+    {
+      "id": 40,
+      "url": "https://privex.local/docs/html-extraction/5",
+      "title": "Canonical Link Discovery",
+      "body": "Respecting rel=canonical metadata consolidates duplicate URLs during document ingestion."
+    },
+    {
+      "id": 41,
+      "url": "https://privex.local/docs/go-http/1",
+      "title": "Standard Library HTTP Server in Go",
+      "body": "Go's net/http ServeMux and http.Server provide production-grade routing, timeouts, and graceful shutdown without external frameworks."
+    },
+    {
+      "id": 42,
+      "url": "https://privex.local/docs/go-http/2",
+      "title": "Read-Write Mutex for Concurrent Reads",
+      "body": "Protecting an in-memory index with sync.RWMutex allows many concurrent search goroutines to read without blocking each other."
+    },
+    {
+      "id": 43,
+      "url": "https://privex.local/docs/go-http/3",
+      "title": "Per-IP Rate Limiting Middleware",
+      "body": "Sliding-window rate limiters prevent abusive scraping while hashing client IPs with a rotating salt preserves user privacy."
+    },
+    {
+      "id": 44,
+      "url": "https://privex.local/docs/go-http/4",
+      "title": "Embedding Static Web Assets in Go",
+      "body": "Using Go's embed package bundles HTML, CSS, and JavaScript directly into a single deployable binary."
+    },
+    {
+      "id": 45,
+      "url": "https://privex.local/docs/go-http/5",
+      "title": "Context Cancellation and Request Timeouts",
+      "body": "Propagating context.Context through HTTP handlers ensures slow requests abort cleanly when clients disconnect."
+    },
+    {
+      "id": 46,
+      "url": "https://privex.local/docs/privacy-logging/1",
+      "title": "Zero-Query-Logging Search Architecture",
+      "body": "Privacy-preserving search engines scrub query parameters from HTTP access logs and avoid persistent user tracking cookies."
+    },
+    {
+      "id": 47,
+      "url": "https://privex.local/docs/privacy-logging/2",
+      "title": "Eliminating Referer Header Leaks",
+      "body": "Setting rel=noopener noreferrer on outbound result links stops destination websites from seeing the user's search query."
+    },
+    {
+      "id": 48,
+      "url": "https://privex.local/docs/privacy-logging/3",
+      "title": "Ephemeral Rate-Limit Salt Rotation",
+      "body": "Hashing client IP addresses with an in-memory salt rotated hourly prevents long-term correlation in rate-limit tables."
+    },
+    {
+      "id": 49,
+      "url": "https://privex.local/docs/privacy-logging/4",
+      "title": "Threat Model for Private Search",
+      "body": "A clear threat model distinguishes local index confidentiality from network-level anonymity and third-party tracker isolation."
+    },
+    {
+      "id": 50,
+      "url": "https://privex.local/docs/privacy-logging/5",
+      "title": "Self-Hosted Search Without Telemetry",
+      "body": "Running a self-contained search binary locally eliminates third-party analytics and external API dependencies."
+    },
+    {
+      "id": 51,
+      "url": "https://privex.local/docs/segment-compaction/1",
+      "title": "LSM-Style Segment Merging and Compaction",
+      "body": "Periodically merging small immutable index segments into a consolidated segment reclaims space from deleted documents."
+    },
+    {
+      "id": 52,
+      "url": "https://privex.local/docs/segment-compaction/2",
+      "title": "Lock-Free Reads on Immutable Segments",
+      "body": "Once flushed to disk, immutable segments never mutate, allowing concurrent readers to query them without lock contention."
+    },
+    {
+      "id": 53,
+      "url": "https://privex.local/docs/segment-compaction/3",
+      "title": "Tombstone Bitmaps for Document Deletion",
+      "body": "Deleting a document marks its internal ID in a tombstone bitmap rather than rewriting large posting lists immediately."
+    },
+    {
+      "id": 54,
+      "url": "https://privex.local/docs/segment-compaction/4",
+      "title": "Checksums and Binary Segment Headers",
+      "body": "Prefixing segment files with magic bytes, version numbers, and CRC32 checksums detects disk corruption at load time."
+    },
+    {
+      "id": 55,
+      "url": "https://privex.local/docs/segment-compaction/5",
+      "title": "Two-Plane Ingestion and Serving Split",
+      "body": "Separating background indexing from query serving keeps write spikes from degrading tail search latency."
+    },
+    {
+      "id": 56,
+      "url": "https://privex.local/docs/postgres-store/1",
+      "title": "PostgreSQL for Document Metadata Storage",
+      "body": "Storing raw document bodies, URLs, and crawl timestamps in PostgreSQL decouples durable metadata from the inverted index."
+    },
+    {
+      "id": 57,
+      "url": "https://privex.local/docs/postgres-store/2",
+      "title": "Schema Migrations and Connection Pooling",
+      "body": "Versioned SQL migrations and bounded connection pools keep relational document stores predictable and maintainable."
+    },
+    {
+      "id": 58,
+      "url": "https://privex.local/docs/postgres-store/3",
+      "title": "When to Skip a Database in an MVP",
+      "body": "For a small static corpus, reading documents directly from JSON into memory avoids operational complexity while remaining easy to swap later."
+    },
+    {
+      "id": 59,
+      "url": "https://privex.local/docs/postgres-store/4",
+      "title": "JSONB Indexing vs Dedicated Full-Text",
+      "body": "While PostgreSQL offers GIN indexes, a custom BM25 inverted index provides full control over field weights and positional scoring."
+    },
+    {
+      "id": 60,
+      "url": "https://privex.local/docs/postgres-store/5",
+      "title": "Fetching Snippets by Document ID",
+      "body": "After BM25 selects the top-K document IDs, a document store lookup retrieves titles and raw text for snippet rendering."
+    },
+    {
+      "id": 61,
+      "url": "https://privex.local/docs/docker-deploy/1",
+      "title": "Multi-Stage Docker Builds for Go",
+      "body": "Compiling a static Go binary in a builder stage and copying it to a minimal Alpine or distroless image shrinks container size."
+    },
+    {
+      "id": 62,
+      "url": "https://privex.local/docs/docker-deploy/2",
+      "title": "Docker Compose for Local Search Stacks",
+      "body": "A docker-compose.yml file orchestrates the search server with healthchecks and optional database services in one command."
+    },
+    {
+      "id": 63,
+      "url": "https://privex.local/docs/docker-deploy/3",
+      "title": "Healthcheck Endpoints in HTTP Services",
+      "body": "Exposing a /health endpoint returning index document count and readiness status lets orchestrators verify container health."
+    },
+    {
+      "id": 64,
+      "url": "https://privex.local/docs/docker-deploy/4",
+      "title": "Reproducible Builds and CI Workflows",
+      "body": "Running go test and go vet in GitHub Actions on every push catches regressions early."
+    },
+    {
+      "id": 65,
+      "url": "https://privex.local/docs/docker-deploy/5",
+      "title": "Configuration via Flags and Environment",
+      "body": "Supporting CLI flags with sensible defaults makes containerized deployment frictionless."
+    },
+    {
+      "id": 66,
+      "url": "https://privex.local/docs/bm25-tuning/1",
+      "title": "Understanding BM25 k1 and b Parameters",
+      "body": "The k1 parameter controls term frequency saturation while b scales document length normalization relative to average length."
+    },
+    {
+      "id": 67,
+      "url": "https://privex.local/docs/bm25-tuning/2",
+      "title": "Field Weighting in BM25F",
+      "body": "BM25F applies separate weights and length normalizations to title, heading, and body fields before combining pseudo-frequencies."
+    },
+    {
+      "id": 68,
+      "url": "https://privex.local/docs/bm25-tuning/3",
+      "title": "Inverse Document Frequency Smoothing",
+      "body": "Robertson-Sp\u00e4rck Jones IDF assigns higher weight to rare terms while clamping negative weights for overly common tokens."
+    },
+    {
+      "id": 69,
+      "url": "https://privex.local/docs/bm25-tuning/4",
+      "title": "Unit Testing BM25 Against Hand Calculations",
+      "body": "Verifying BM25 scores against hand-computed reference values guarantees formula correctness across edge cases."
+    },
+    {
+      "id": 70,
+      "url": "https://privex.local/docs/bm25-tuning/5",
+      "title": "Query-Time vs Index-Time Length Storage",
+      "body": "Precomputing field lengths during indexing makes BM25 scoring an O(postings) operation at query time."
+    },
+    {
+      "id": 71,
+      "url": "https://privex.local/docs/autocomplete/1",
+      "title": "Prefix Matching for Search Suggestions",
+      "body": "Autocomplete endpoints scan indexed vocabulary terms matching a user prefix and rank suggestions by document frequency."
+    },
+    {
+      "id": 72,
+      "url": "https://privex.local/docs/autocomplete/2",
+      "title": "Trie vs Sorted Term Slice for Prefixes",
+      "body": "Binary searching a sorted vocabulary slice offers simple, cache-friendly prefix lookups without extra pointer overhead."
+    },
+    {
+      "id": 73,
+      "url": "https://privex.local/docs/autocomplete/3",
+      "title": "Debouncing Autocomplete Requests in JS",
+      "body": "Debouncing keystrokes in the frontend reduces unnecessary HTTP suggestion requests while keeping the UI responsive."
+    },
+    {
+      "id": 74,
+      "url": "https://privex.local/docs/autocomplete/4",
+      "title": "Handling Empty and Short Prefixes",
+      "body": "Returning early on empty or single-character prefixes avoids noisy suggestion lists and wasted CPU cycles."
+    },
+    {
+      "id": 75,
+      "url": "https://privex.local/docs/distributed-tradeoffs/1",
+      "title": "Why Single-Node Search Beats Distributed Complexity",
+      "body": "For corpora under a few million documents, a single Go process fits the index in RAM and serves sub-millisecond queries without network hops."
+    },
+    {
+      "id": 76,
+      "url": "https://privex.local/docs/distributed-tradeoffs/2",
+      "title": "Dropping Kafka and Kubernetes for MVPs",
+      "body": "Avoiding distributed queues and orchestration overhead lets engineers focus on core retrieval algorithms and correctness."
+    },
+    {
+      "id": 77,
+      "url": "https://privex.local/docs/distributed-tradeoffs/3",
+      "title": "Vertical Scaling and Memory Efficiency",
+      "body": "Compact posting representations allow a single modern server to index hundreds of thousands of documents comfortably."
+    },
+    {
+      "id": 78,
+      "url": "https://privex.local/docs/distributed-tradeoffs/4",
+      "title": "Explaining Architectural Tradeoffs in Interviews",
+      "body": "Articulating why unnecessary components were omitted demonstrates stronger engineering judgment than over-engineering."
+    },
+    {
+      "id": 79,
+      "url": "https://privex.local/notes/systems-79",
+      "title": "Memory Allocation Profiling in Go (Part 1)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 79 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 80,
+      "url": "https://privex.local/notes/systems-80",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 1)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 80 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 81,
+      "url": "https://privex.local/notes/systems-81",
+      "title": "Binary Search on Sorted Posting Lists (Part 1)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 81 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 82,
+      "url": "https://privex.local/notes/systems-82",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 1)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 82 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 83,
+      "url": "https://privex.local/notes/systems-83",
+      "title": "Designing Clean RESTful JSON APIs (Part 1)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 83 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 84,
+      "url": "https://privex.local/notes/systems-84",
+      "title": "UTF-8 String Handling in Go (Part 1)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 84 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 85,
+      "url": "https://privex.local/notes/systems-85",
+      "title": "Testing HTTP Handlers with httptest (Part 1)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 85 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 86,
+      "url": "https://privex.local/notes/systems-86",
+      "title": "Graceful Shutdown on SIGTERM (Part 1)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 86 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 87,
+      "url": "https://privex.local/notes/systems-87",
+      "title": "Deterministic Test Fixtures for IR (Part 1)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 87 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 88,
+      "url": "https://privex.local/notes/systems-88",
+      "title": "Cache-Friendly Slice Layouts (Part 1)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 88 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 89,
+      "url": "https://privex.local/notes/systems-89",
+      "title": "Avoiding SQL Injection and XSS (Part 1)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 89 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 90,
+      "url": "https://privex.local/notes/systems-90",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 1)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 90 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 91,
+      "url": "https://privex.local/notes/systems-91",
+      "title": "Structured Logging Without PII (Part 1)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 91 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 92,
+      "url": "https://privex.local/notes/systems-92",
+      "title": "Designing Minimalist Search Interfaces (Part 1)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 92 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 93,
+      "url": "https://privex.local/notes/systems-93",
+      "title": "Compression Ratios in Inverted Indexes (Part 1)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 93 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 94,
+      "url": "https://privex.local/notes/systems-94",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 1)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 94 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 95,
+      "url": "https://privex.local/notes/systems-95",
+      "title": "Validating Query Syntax Gracefully (Part 1)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 95 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 96,
+      "url": "https://privex.local/notes/systems-96",
+      "title": "Cross-Field Term Matching (Part 1)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 96 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 97,
+      "url": "https://privex.local/notes/systems-97",
+      "title": "Corpus Curation for Search Benchmarks (Part 1)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 97 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 98,
+      "url": "https://privex.local/notes/systems-98",
+      "title": "Building CLI Tools with Go Flags (Part 1)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 98 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 99,
+      "url": "https://privex.local/notes/systems-99",
+      "title": "Memory Allocation Profiling in Go (Part 2)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 99 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 100,
+      "url": "https://privex.local/notes/systems-100",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 2)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 100 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 101,
+      "url": "https://privex.local/notes/systems-101",
+      "title": "Binary Search on Sorted Posting Lists (Part 2)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 101 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 102,
+      "url": "https://privex.local/notes/systems-102",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 2)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 102 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 103,
+      "url": "https://privex.local/notes/systems-103",
+      "title": "Designing Clean RESTful JSON APIs (Part 2)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 103 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 104,
+      "url": "https://privex.local/notes/systems-104",
+      "title": "UTF-8 String Handling in Go (Part 2)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 104 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 105,
+      "url": "https://privex.local/notes/systems-105",
+      "title": "Testing HTTP Handlers with httptest (Part 2)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 105 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 106,
+      "url": "https://privex.local/notes/systems-106",
+      "title": "Graceful Shutdown on SIGTERM (Part 2)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 106 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 107,
+      "url": "https://privex.local/notes/systems-107",
+      "title": "Deterministic Test Fixtures for IR (Part 2)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 107 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 108,
+      "url": "https://privex.local/notes/systems-108",
+      "title": "Cache-Friendly Slice Layouts (Part 2)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 108 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 109,
+      "url": "https://privex.local/notes/systems-109",
+      "title": "Avoiding SQL Injection and XSS (Part 2)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 109 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 110,
+      "url": "https://privex.local/notes/systems-110",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 2)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 110 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 111,
+      "url": "https://privex.local/notes/systems-111",
+      "title": "Structured Logging Without PII (Part 2)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 111 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 112,
+      "url": "https://privex.local/notes/systems-112",
+      "title": "Designing Minimalist Search Interfaces (Part 2)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 112 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 113,
+      "url": "https://privex.local/notes/systems-113",
+      "title": "Compression Ratios in Inverted Indexes (Part 2)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 113 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 114,
+      "url": "https://privex.local/notes/systems-114",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 2)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 114 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 115,
+      "url": "https://privex.local/notes/systems-115",
+      "title": "Validating Query Syntax Gracefully (Part 2)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 115 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 116,
+      "url": "https://privex.local/notes/systems-116",
+      "title": "Cross-Field Term Matching (Part 2)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 116 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 117,
+      "url": "https://privex.local/notes/systems-117",
+      "title": "Corpus Curation for Search Benchmarks (Part 2)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 117 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 118,
+      "url": "https://privex.local/notes/systems-118",
+      "title": "Building CLI Tools with Go Flags (Part 2)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 118 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 119,
+      "url": "https://privex.local/notes/systems-119",
+      "title": "Memory Allocation Profiling in Go (Part 3)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 119 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 120,
+      "url": "https://privex.local/notes/systems-120",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 3)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 120 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 121,
+      "url": "https://privex.local/notes/systems-121",
+      "title": "Binary Search on Sorted Posting Lists (Part 3)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 121 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 122,
+      "url": "https://privex.local/notes/systems-122",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 3)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 122 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 123,
+      "url": "https://privex.local/notes/systems-123",
+      "title": "Designing Clean RESTful JSON APIs (Part 3)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 123 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 124,
+      "url": "https://privex.local/notes/systems-124",
+      "title": "UTF-8 String Handling in Go (Part 3)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 124 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 125,
+      "url": "https://privex.local/notes/systems-125",
+      "title": "Testing HTTP Handlers with httptest (Part 3)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 125 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 126,
+      "url": "https://privex.local/notes/systems-126",
+      "title": "Graceful Shutdown on SIGTERM (Part 3)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 126 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 127,
+      "url": "https://privex.local/notes/systems-127",
+      "title": "Deterministic Test Fixtures for IR (Part 3)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 127 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 128,
+      "url": "https://privex.local/notes/systems-128",
+      "title": "Cache-Friendly Slice Layouts (Part 3)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 128 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 129,
+      "url": "https://privex.local/notes/systems-129",
+      "title": "Avoiding SQL Injection and XSS (Part 3)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 129 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 130,
+      "url": "https://privex.local/notes/systems-130",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 3)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 130 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 131,
+      "url": "https://privex.local/notes/systems-131",
+      "title": "Structured Logging Without PII (Part 3)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 131 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 132,
+      "url": "https://privex.local/notes/systems-132",
+      "title": "Designing Minimalist Search Interfaces (Part 3)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 132 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 133,
+      "url": "https://privex.local/notes/systems-133",
+      "title": "Compression Ratios in Inverted Indexes (Part 3)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 133 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 134,
+      "url": "https://privex.local/notes/systems-134",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 3)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 134 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 135,
+      "url": "https://privex.local/notes/systems-135",
+      "title": "Validating Query Syntax Gracefully (Part 3)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 135 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 136,
+      "url": "https://privex.local/notes/systems-136",
+      "title": "Cross-Field Term Matching (Part 3)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 136 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 137,
+      "url": "https://privex.local/notes/systems-137",
+      "title": "Corpus Curation for Search Benchmarks (Part 3)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 137 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 138,
+      "url": "https://privex.local/notes/systems-138",
+      "title": "Building CLI Tools with Go Flags (Part 3)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 138 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 139,
+      "url": "https://privex.local/notes/systems-139",
+      "title": "Memory Allocation Profiling in Go (Part 4)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 139 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 140,
+      "url": "https://privex.local/notes/systems-140",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 4)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 140 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 141,
+      "url": "https://privex.local/notes/systems-141",
+      "title": "Binary Search on Sorted Posting Lists (Part 4)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 141 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 142,
+      "url": "https://privex.local/notes/systems-142",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 4)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 142 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 143,
+      "url": "https://privex.local/notes/systems-143",
+      "title": "Designing Clean RESTful JSON APIs (Part 4)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 143 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 144,
+      "url": "https://privex.local/notes/systems-144",
+      "title": "UTF-8 String Handling in Go (Part 4)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 144 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 145,
+      "url": "https://privex.local/notes/systems-145",
+      "title": "Testing HTTP Handlers with httptest (Part 4)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 145 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 146,
+      "url": "https://privex.local/notes/systems-146",
+      "title": "Graceful Shutdown on SIGTERM (Part 4)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 146 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 147,
+      "url": "https://privex.local/notes/systems-147",
+      "title": "Deterministic Test Fixtures for IR (Part 4)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 147 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 148,
+      "url": "https://privex.local/notes/systems-148",
+      "title": "Cache-Friendly Slice Layouts (Part 4)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 148 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 149,
+      "url": "https://privex.local/notes/systems-149",
+      "title": "Avoiding SQL Injection and XSS (Part 4)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 149 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 150,
+      "url": "https://privex.local/notes/systems-150",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 4)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 150 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 151,
+      "url": "https://privex.local/notes/systems-151",
+      "title": "Structured Logging Without PII (Part 4)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 151 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 152,
+      "url": "https://privex.local/notes/systems-152",
+      "title": "Designing Minimalist Search Interfaces (Part 4)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 152 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 153,
+      "url": "https://privex.local/notes/systems-153",
+      "title": "Compression Ratios in Inverted Indexes (Part 4)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 153 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 154,
+      "url": "https://privex.local/notes/systems-154",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 4)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 154 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 155,
+      "url": "https://privex.local/notes/systems-155",
+      "title": "Validating Query Syntax Gracefully (Part 4)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 155 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 156,
+      "url": "https://privex.local/notes/systems-156",
+      "title": "Cross-Field Term Matching (Part 4)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 156 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 157,
+      "url": "https://privex.local/notes/systems-157",
+      "title": "Corpus Curation for Search Benchmarks (Part 4)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 157 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 158,
+      "url": "https://privex.local/notes/systems-158",
+      "title": "Building CLI Tools with Go Flags (Part 4)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 158 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 159,
+      "url": "https://privex.local/notes/systems-159",
+      "title": "Memory Allocation Profiling in Go (Part 5)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 159 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 160,
+      "url": "https://privex.local/notes/systems-160",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 5)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 160 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 161,
+      "url": "https://privex.local/notes/systems-161",
+      "title": "Binary Search on Sorted Posting Lists (Part 5)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 161 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 162,
+      "url": "https://privex.local/notes/systems-162",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 5)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 162 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 163,
+      "url": "https://privex.local/notes/systems-163",
+      "title": "Designing Clean RESTful JSON APIs (Part 5)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 163 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 164,
+      "url": "https://privex.local/notes/systems-164",
+      "title": "UTF-8 String Handling in Go (Part 5)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 164 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 165,
+      "url": "https://privex.local/notes/systems-165",
+      "title": "Testing HTTP Handlers with httptest (Part 5)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 165 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 166,
+      "url": "https://privex.local/notes/systems-166",
+      "title": "Graceful Shutdown on SIGTERM (Part 5)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 166 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 167,
+      "url": "https://privex.local/notes/systems-167",
+      "title": "Deterministic Test Fixtures for IR (Part 5)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 167 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 168,
+      "url": "https://privex.local/notes/systems-168",
+      "title": "Cache-Friendly Slice Layouts (Part 5)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 168 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 169,
+      "url": "https://privex.local/notes/systems-169",
+      "title": "Avoiding SQL Injection and XSS (Part 5)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 169 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 170,
+      "url": "https://privex.local/notes/systems-170",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 5)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 170 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 171,
+      "url": "https://privex.local/notes/systems-171",
+      "title": "Structured Logging Without PII (Part 5)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 171 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 172,
+      "url": "https://privex.local/notes/systems-172",
+      "title": "Designing Minimalist Search Interfaces (Part 5)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 172 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 173,
+      "url": "https://privex.local/notes/systems-173",
+      "title": "Compression Ratios in Inverted Indexes (Part 5)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 173 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 174,
+      "url": "https://privex.local/notes/systems-174",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 5)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 174 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 175,
+      "url": "https://privex.local/notes/systems-175",
+      "title": "Validating Query Syntax Gracefully (Part 5)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 175 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 176,
+      "url": "https://privex.local/notes/systems-176",
+      "title": "Cross-Field Term Matching (Part 5)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 176 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 177,
+      "url": "https://privex.local/notes/systems-177",
+      "title": "Corpus Curation for Search Benchmarks (Part 5)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 177 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 178,
+      "url": "https://privex.local/notes/systems-178",
+      "title": "Building CLI Tools with Go Flags (Part 5)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 178 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 179,
+      "url": "https://privex.local/notes/systems-179",
+      "title": "Memory Allocation Profiling in Go (Part 6)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 179 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 180,
+      "url": "https://privex.local/notes/systems-180",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 6)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 180 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 181,
+      "url": "https://privex.local/notes/systems-181",
+      "title": "Binary Search on Sorted Posting Lists (Part 6)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 181 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 182,
+      "url": "https://privex.local/notes/systems-182",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 6)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 182 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 183,
+      "url": "https://privex.local/notes/systems-183",
+      "title": "Designing Clean RESTful JSON APIs (Part 6)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 183 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 184,
+      "url": "https://privex.local/notes/systems-184",
+      "title": "UTF-8 String Handling in Go (Part 6)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 184 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 185,
+      "url": "https://privex.local/notes/systems-185",
+      "title": "Testing HTTP Handlers with httptest (Part 6)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 185 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 186,
+      "url": "https://privex.local/notes/systems-186",
+      "title": "Graceful Shutdown on SIGTERM (Part 6)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 186 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 187,
+      "url": "https://privex.local/notes/systems-187",
+      "title": "Deterministic Test Fixtures for IR (Part 6)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 187 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 188,
+      "url": "https://privex.local/notes/systems-188",
+      "title": "Cache-Friendly Slice Layouts (Part 6)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 188 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 189,
+      "url": "https://privex.local/notes/systems-189",
+      "title": "Avoiding SQL Injection and XSS (Part 6)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 189 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 190,
+      "url": "https://privex.local/notes/systems-190",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 6)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 190 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 191,
+      "url": "https://privex.local/notes/systems-191",
+      "title": "Structured Logging Without PII (Part 6)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 191 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 192,
+      "url": "https://privex.local/notes/systems-192",
+      "title": "Designing Minimalist Search Interfaces (Part 6)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 192 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 193,
+      "url": "https://privex.local/notes/systems-193",
+      "title": "Compression Ratios in Inverted Indexes (Part 6)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 193 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 194,
+      "url": "https://privex.local/notes/systems-194",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 6)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 194 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 195,
+      "url": "https://privex.local/notes/systems-195",
+      "title": "Validating Query Syntax Gracefully (Part 6)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 195 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 196,
+      "url": "https://privex.local/notes/systems-196",
+      "title": "Cross-Field Term Matching (Part 6)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 196 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 197,
+      "url": "https://privex.local/notes/systems-197",
+      "title": "Corpus Curation for Search Benchmarks (Part 6)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 197 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 198,
+      "url": "https://privex.local/notes/systems-198",
+      "title": "Building CLI Tools with Go Flags (Part 6)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 198 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 199,
+      "url": "https://privex.local/notes/systems-199",
+      "title": "Memory Allocation Profiling in Go (Part 7)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 199 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 200,
+      "url": "https://privex.local/notes/systems-200",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 7)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 200 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 201,
+      "url": "https://privex.local/notes/systems-201",
+      "title": "Binary Search on Sorted Posting Lists (Part 7)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 201 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 202,
+      "url": "https://privex.local/notes/systems-202",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 7)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 202 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 203,
+      "url": "https://privex.local/notes/systems-203",
+      "title": "Designing Clean RESTful JSON APIs (Part 7)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 203 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 204,
+      "url": "https://privex.local/notes/systems-204",
+      "title": "UTF-8 String Handling in Go (Part 7)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 204 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 205,
+      "url": "https://privex.local/notes/systems-205",
+      "title": "Testing HTTP Handlers with httptest (Part 7)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 205 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 206,
+      "url": "https://privex.local/notes/systems-206",
+      "title": "Graceful Shutdown on SIGTERM (Part 7)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 206 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 207,
+      "url": "https://privex.local/notes/systems-207",
+      "title": "Deterministic Test Fixtures for IR (Part 7)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 207 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 208,
+      "url": "https://privex.local/notes/systems-208",
+      "title": "Cache-Friendly Slice Layouts (Part 7)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 208 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 209,
+      "url": "https://privex.local/notes/systems-209",
+      "title": "Avoiding SQL Injection and XSS (Part 7)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 209 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 210,
+      "url": "https://privex.local/notes/systems-210",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 7)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 210 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 211,
+      "url": "https://privex.local/notes/systems-211",
+      "title": "Structured Logging Without PII (Part 7)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 211 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 212,
+      "url": "https://privex.local/notes/systems-212",
+      "title": "Designing Minimalist Search Interfaces (Part 7)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 212 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 213,
+      "url": "https://privex.local/notes/systems-213",
+      "title": "Compression Ratios in Inverted Indexes (Part 7)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 213 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 214,
+      "url": "https://privex.local/notes/systems-214",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 7)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 214 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 215,
+      "url": "https://privex.local/notes/systems-215",
+      "title": "Validating Query Syntax Gracefully (Part 7)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 215 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 216,
+      "url": "https://privex.local/notes/systems-216",
+      "title": "Cross-Field Term Matching (Part 7)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 216 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 217,
+      "url": "https://privex.local/notes/systems-217",
+      "title": "Corpus Curation for Search Benchmarks (Part 7)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 217 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 218,
+      "url": "https://privex.local/notes/systems-218",
+      "title": "Building CLI Tools with Go Flags (Part 7)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 218 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 219,
+      "url": "https://privex.local/notes/systems-219",
+      "title": "Memory Allocation Profiling in Go (Part 8)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 219 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 220,
+      "url": "https://privex.local/notes/systems-220",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 8)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 220 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 221,
+      "url": "https://privex.local/notes/systems-221",
+      "title": "Binary Search on Sorted Posting Lists (Part 8)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 221 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 222,
+      "url": "https://privex.local/notes/systems-222",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 8)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 222 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 223,
+      "url": "https://privex.local/notes/systems-223",
+      "title": "Designing Clean RESTful JSON APIs (Part 8)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 223 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 224,
+      "url": "https://privex.local/notes/systems-224",
+      "title": "UTF-8 String Handling in Go (Part 8)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 224 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 225,
+      "url": "https://privex.local/notes/systems-225",
+      "title": "Testing HTTP Handlers with httptest (Part 8)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 225 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 226,
+      "url": "https://privex.local/notes/systems-226",
+      "title": "Graceful Shutdown on SIGTERM (Part 8)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 226 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 227,
+      "url": "https://privex.local/notes/systems-227",
+      "title": "Deterministic Test Fixtures for IR (Part 8)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 227 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 228,
+      "url": "https://privex.local/notes/systems-228",
+      "title": "Cache-Friendly Slice Layouts (Part 8)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 228 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 229,
+      "url": "https://privex.local/notes/systems-229",
+      "title": "Avoiding SQL Injection and XSS (Part 8)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 229 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 230,
+      "url": "https://privex.local/notes/systems-230",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 8)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 230 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 231,
+      "url": "https://privex.local/notes/systems-231",
+      "title": "Structured Logging Without PII (Part 8)",
+      "body": "Logging request latency and status codes without query strings balances observability and user privacy. Note 231 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 232,
+      "url": "https://privex.local/notes/systems-232",
+      "title": "Designing Minimalist Search Interfaces (Part 8)",
+      "body": "A fast keyboard-friendly search box with clear result snippets and pagination delivers a focused user experience. Note 232 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 233,
+      "url": "https://privex.local/notes/systems-233",
+      "title": "Compression Ratios in Inverted Indexes (Part 8)",
+      "body": "Delta-encoded varints typically compress posting lists by 4x to 6x compared to raw 32-bit integers. Note 233 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 234,
+      "url": "https://privex.local/notes/systems-234",
+      "title": "Handling Tie-Breaking in Top-K Ranking (Part 8)",
+      "body": "Breaking equal BM25 scores by document ID guarantees deterministic result ordering across runs. Note 234 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 235,
+      "url": "https://privex.local/notes/systems-235",
+      "title": "Validating Query Syntax Gracefully (Part 8)",
+      "body": "Returning clear HTTP 400 errors for unsupported boolean operators sets explicit API boundaries. Note 235 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 236,
+      "url": "https://privex.local/notes/systems-236",
+      "title": "Cross-Field Term Matching (Part 8)",
+      "body": "Matching query terms across both title and body fields improves recall on short navigational queries. Note 236 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 237,
+      "url": "https://privex.local/notes/systems-237",
+      "title": "Corpus Curation for Search Benchmarks (Part 8)",
+      "body": "A balanced corpus spanning multiple technical domains prevents overfitting BM25 parameters to one topic. Note 237 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 238,
+      "url": "https://privex.local/notes/systems-238",
+      "title": "Building CLI Tools with Go Flags (Part 8)",
+      "body": "Standard library flag parsing keeps command-line search and evaluation tools zero-dependency. Note 238 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 239,
+      "url": "https://privex.local/notes/systems-239",
+      "title": "Memory Allocation Profiling in Go (Part 9)",
+      "body": "Using pprof heap profiles identifies excessive slice allocations in hot query paths. Note 239 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 240,
+      "url": "https://privex.local/notes/systems-240",
+      "title": "Benchmarking Latency Percentiles p50 and p95 (Part 9)",
+      "body": "Measuring median and tail latency under realistic query loads reveals garbage collection pauses and lock contention. Note 240 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 241,
+      "url": "https://privex.local/notes/systems-241",
+      "title": "Binary Search on Sorted Posting Lists (Part 9)",
+      "body": "Galloping search and binary search accelerate intersection when one posting list is much shorter than another. Note 241 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 242,
+      "url": "https://privex.local/notes/systems-242",
+      "title": "Stop-the-World GC Tuning with GOGC (Part 9)",
+      "body": "Adjusting GOGC trades memory headroom for fewer garbage collection cycles in read-heavy search servers. Note 242 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 243,
+      "url": "https://privex.local/notes/systems-243",
+      "title": "Designing Clean RESTful JSON APIs (Part 9)",
+      "body": "Consistent status codes, structured error payloads, and pagination metadata make search APIs easy to consume. Note 243 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 244,
+      "url": "https://privex.local/notes/systems-244",
+      "title": "UTF-8 String Handling in Go (Part 9)",
+      "body": "Iterating over runes rather than bytes ensures multi-byte Unicode characters are tokenized accurately. Note 244 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 245,
+      "url": "https://privex.local/notes/systems-245",
+      "title": "Testing HTTP Handlers with httptest (Part 9)",
+      "body": "Go's net/http/httptest package enables fast in-process API integration tests without binding network ports. Note 245 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 246,
+      "url": "https://privex.local/notes/systems-246",
+      "title": "Graceful Shutdown on SIGTERM (Part 9)",
+      "body": "Draining active HTTP connections before exiting prevents dropped search responses during container restarts. Note 246 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 247,
+      "url": "https://privex.local/notes/systems-247",
+      "title": "Deterministic Test Fixtures for IR (Part 9)",
+      "body": "Small self-contained JSON corpora make unit and integration tests fast, deterministic, and offline-friendly. Note 247 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 248,
+      "url": "https://privex.local/notes/systems-248",
+      "title": "Cache-Friendly Slice Layouts (Part 9)",
+      "body": "Storing postings in contiguous structs improves CPU cache locality during sequential BM25 scans. Note 248 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 249,
+      "url": "https://privex.local/notes/systems-249",
+      "title": "Avoiding SQL Injection and XSS (Part 9)",
+      "body": "Parameterized queries and context-aware HTML escaping protect search applications from common web vulnerabilities. Note 249 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
+    },
+    {
+      "id": 250,
+      "url": "https://privex.local/notes/systems-250",
+      "title": "Rate Limiting Algorithms: Token Bucket (Part 9)",
+      "body": "Token bucket and sliding window counters smooth traffic bursts while protecting backend CPU. Note 250 covers practical engineering measurements, latency budgets, memory layout, and reproducible testing in Go search systems."
     }
   ]
 }

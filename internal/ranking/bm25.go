@@ -1,7 +1,6 @@
 package ranking
 
 import (
-	"container/heap"
 	"math"
 	"net/url"
 	"sort"
@@ -63,25 +62,6 @@ type ScoredDoc struct {
 	Score      float64
 	Document   index.Document
 	Domain     string
-}
-
-// Min-heap implementation for efficient Top-K retrieval
-type docMinHeap []ScoredDoc
-
-func (h docMinHeap) Len() int           { return len(h) }
-func (h docMinHeap) Less(i, j int) bool { return h[i].Score < h[j].Score } // min on top
-func (h docMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-
-func (h *docMinHeap) Push(x any) {
-	*h = append(*h, x.(ScoredDoc))
-}
-
-func (h *docMinHeap) Pop() any {
-	old := *h
-	n := len(old)
-	x := old[n-1]
-	*h = old[0 : n-1]
-	return x
 }
 
 // ComputeIDF calculates the Robertson-Spärck Jones BM25 IDF:

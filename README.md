@@ -1,52 +1,38 @@
-# PRIVEX — Independent, Privacy-First Search Engine
+# PRIVEX — Privacy-First Search MVP
 
-PRIVEX is an independent search engine written from scratch in Go. It operates on a **two-plane architecture** (offline ingestion and online query serving) connected through immutable on-disk inverted index segments, powered by **Okapi BM25 & BM25F** ranking.
+PRIVEX is a Go search prototype for searching a local JSON corpus. The CLI and HTTP server each build an in-memory positional index at startup and use BM25-style ranking. The server includes an embedded search page, JSON API, and evaluation tooling.
 
----
-
-## Architecture Overview
+## What Works Today
 
 ```
-INGESTION PLANE (Offline / Batch)
-Seeds/Sitemaps --> URL FRONTIER --> FETCHER --> EXTRACTOR --> ANALYZER
-                   (polite queues)  (robots,    (clean text,   (tokens,
-                                     SSRF guard) links)         positions)
-                                         |          |                |
-                                         v          v                v
-                                     PostgreSQL (urls, docs) -> INDEX BUILDER
-                                                                     |
-                                                                     v
-                                                            INDEX SEGMENTS (disk)
-                                                                     |
-SERVING PLANE (Online / Read-Only / Fast)                            v
-User --> HTTPS --> Search API --> Query Parser -----------> Searcher & Ranker
-                                  (shared analyzer)         (BM25F + Top-K Heap)
-                                                                     |
-                                                             Snippet Generator
-                                                             (PostgreSQL text)
-                                                                     |
-                                                            JSON / Embedded UI
+testdata/corpus.json
+        |
+   Analyzer
+        |
+ In-memory index ---> CLI search
+        |
+ Search API ---> Embedded web UI
+        |
+ BM25-style ranking, snippets, suggestions
 ```
 
----
+- The CLI and HTTP server load `testdata/corpus.json` into memory.
+- The HTTP API serves search, suggestions, document metadata, statistics, and health endpoints.
+- Quoted phrase searches, including mixed term-plus-phrase queries, use positional matching.
+- Search results use BM25F-style scoring and generated snippets.
+- The evaluator runs actual corpus rankings for the included plain-term judgments and reports nDCG@10, MRR, P@10, and MAP.
+- The Docker Compose deployment runs the corpus-backed HTTP server.
 
-## Architectural Invariants & Corrections
+## Current Limitations
 
-1. **Two Separate Planes**: Search queries never wait on crawlers; query nodes only read immutable segments without locks.
-2. **Positional Inverted Index**: All tokens are indexed with their 1-based sequential positions. Stop words are **never removed** at index time to prevent breaking phrases ("to be or not to be") and offset calculations.
-3. **BM25 & BM25F Formulation**: Standard Robertson-Spärck Jones IDF:
-   $$\text{idf}(t) = \ln\left(1 + \frac{N - n_t + 0.5}{n_t + 0.5}\right)$$
-   guaranteed strictly positive for any document frequency, combined with field saturation across title, headings, body, anchor text, and URL tokens.
-4. **On-Disk Segments & LSM Compaction**: In-memory posting lists flush to immutable binary segments with $\Delta$-encoded DocIDs and varint compression (`.prvx`), with tombstone tracking and periodic LSM merges.
-5. **Privacy as Architecture**:
-   - Zero query string recording in access logs or persistent storage.
-   - Strict `Referrer-Policy: no-referrer` and `rel="noreferrer noopener"` on all outbound result links.
-   - Zero external CDNs, tracking pixels, or third-party cloud AI APIs.
-   - Suggestions generated exclusively from indexed document vocabulary and headings (Trie/FST).
-6. **Polite, Secure Crawler**:
-   - Post-DNS IP validation guarding against SSRF (blocking loopback, RFC1918, link-local, and cloud metadata ranges).
-   - Per-host token bucket politeness queues respecting `robots.txt` and `Crawl-delay`.
-   - `SELECT ... FOR UPDATE SKIP LOCKED` lease claiming for crash resilience.
+- The server is corpus-backed and in-memory; its index is rebuilt on every restart.
+- The crawler fetches and extracts pages but does not persist or index them.
+- The indexer writes segments from a corpus, but the server does not load those segments.
+- PostgreSQL schema and connection code are groundwork only and are not used by the MVP server.
+- Crawler, indexer, PostgreSQL, and server are not yet connected as a persistent ingestion-to-serving pipeline.
+- Boolean query operators are not supported by the CLI or HTTP API; the CLI prints a message and HTTP returns 400.
+
+The two-plane crawler, PostgreSQL-backed persistence, and immutable-segment serving design remain future integration goals, not claims about the current deployment.
 
 ---
 
@@ -56,9 +42,9 @@ User --> HTTPS --> Search API --> Query Parser -----------> Searcher & Ranker
 .
 ├── cmd/
 │   ├── privex-cli/      # Interactive Search CLI
-│   ├── privex-server/   # HTTP Serving plane & REST API with embedded UI
-│   ├── crawler/         # Polite Ingestion Crawler Worker with SSRF Guard
-│   ├── indexer/         # Segment builder & LSM compaction merger
+│   ├── privex-server/   # Corpus-backed HTTP API and embedded UI
+│   ├── crawler/         # Standalone crawler and HTML extraction demo
+│   ├── indexer/         # Corpus-to-segment builder and merger
 │   └── evaltool/        # Evaluation harness for nDCG@10, MRR, P@10, MAP
 ├── internal/
 │   ├── analysis/        # Unicode tokenizer, normalizer, Porter stemmer
@@ -70,10 +56,10 @@ User --> HTTPS --> Search API --> Query Parser -----------> Searcher & Ranker
 │   ├── frontier/        # Priority & per-host politeness queues
 │   ├── index/           # Inverted index buffer, binary segments, postings
 │   ├── linkgraph/       # Link topology & anchor text index
-│   ├── query/           # Query parser (terms, phrases, boolean operators)
+│   ├── query/           # Query parser for terms, phrases, and boolean-token detection
 │   ├── ranking/         # Robertson-Spärck Jones BM25/BM25F & Top-K Min-Heap
 │   ├── snippet/         # Context window extractor & XSS-safe highlighter
-│   ├── store/           # PostgreSQL persistence via pgx
+│   ├── store/           # PostgreSQL connection wrapper (not used by MVP)
 │   └── urlnorm/         # Conservative URL normalizer
 ├── migrations/          # PostgreSQL schema migrations
 ├── testdata/            # Sample corpus and judged test queries
@@ -86,12 +72,12 @@ User --> HTTPS --> Search API --> Query Parser -----------> Searcher & Ranker
 ## Getting Started
 
 ### 1. Prerequisites
-- **Go 1.22+**
+- **Go 1.24+**
 - **Docker & Docker Compose** (optional, for PostgreSQL)
 
-### 2. Running Unit Tests
+### 2. Running Tests
 ```bash
-go test -v ./internal/...
+go test ./...
 ```
 
 ### 3. Running Components
@@ -114,6 +100,7 @@ go run ./cmd/privex-server -addr :8080 -corpus testdata/corpus.json
 ```bash
 go run ./cmd/crawler -seed https://golang.org -max-pages 20
 ```
+The crawler currently fetches and extracts pages in a standalone run; it does not save them to the search corpus or index.
 
 #### Segment Indexer & LSM Compaction Merger
 ```bash
@@ -129,3 +116,39 @@ go run ./cmd/evaltool -judgments testdata/judgments.json
 ```bash
 docker compose -f deployments/docker-compose.yml up --build
 ```
+This starts the corpus-backed HTTP server. PostgreSQL is not required by the current MVP deployment.
+
+---
+
+## Privacy & Threat Model
+
+- **Zero Query Logging:** HTTP handlers scrub query parameters so user search queries are never written to server logs.
+- **Ephemeral Rate-Limit Hashing:** Client IPs used for rate limiting are hashed in memory with a rotating salt rather than stored in plaintext.
+- **No Referer Leaks or Trackers:** Outbound result links use `rel="noopener noreferrer"`, and the embedded UI (`web/`) ships with zero third-party analytics, cookies, or external API calls.
+
+## Architectural Tradeoffs
+
+- **Single-Node In-Memory Go vs. Distributed Stack (Kafka / Kubernetes / Microservices):** For corpora up to tens of thousands of documents, a single Go binary with a `sync.RWMutex`-guarded inverted index and Top-K min-heap serves queries in milliseconds without network hops or operational overhead.
+- **JSON Corpus vs. PostgreSQL:** Reading `testdata/corpus.json` into memory keeps setup zero-dependency (`go run ./cmd/privex-server`). `internal/store/postgres.go` and `migrations/` are included as schema groundwork rather than a required runtime dependency.
+- **Shared Analyzer & Positional Postings:** Indexing and querying share `analysis.DefaultAnalyzer()` (Unicode tokenizer + Porter stemmer) so terms normalize identically across build and query time, while positional postings support exact `"quoted phrase"` matching.
+
+## Evaluation & Benchmarks
+
+### Search Quality (`cmd/evaltool`)
+Evaluated on `testdata/corpus.json` (250 documents) and `testdata/judgments.json` (35 judged queries):
+```bash
+go run ./cmd/evaltool -judgments testdata/judgments.json -corpus testdata/corpus.json
+```
+- **nDCG@10:** `0.6638`
+- **MRR:** `0.9571`
+- **P@10:** `0.1629`
+- **MAP:** `0.4920`
+
+### 10,000-Document Performance (`internal/ranking/benchmark_test.go`)
+Measured on Windows (`amd64`, 13th Gen Intel Core i7-13620H) via:
+```bash
+go test "-run=^$" "-bench=." -benchmem ./internal/ranking
+```
+- **Index Build (10k docs):** `3.43 s` (`254.6 MB/op`)
+- **BM25 Search (10k docs):** `9.30 ms/op` (`p50: 8.20 ms`, `p95: 14.23 ms`)
+- **Phrase Search (10k docs):** `4.88 ms/op` (`p50: 4.53 ms`, `p95: 8.10 ms`)

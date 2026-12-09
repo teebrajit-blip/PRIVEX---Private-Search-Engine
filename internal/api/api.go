@@ -140,6 +140,12 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	parsed := s.parser.Parse(raw)
+	if parsed.HasBooleans {
+		http.Error(w, "boolean operators are not supported", http.StatusBadRequest)
+		return
+	}
+
 	key := strings.ToLower(strings.Join(strings.Fields(raw), " ")) + "|" + strconv.Itoa(page)
 	s.mu.Lock()
 	if cached, ok := s.cache[key]; ok && cached.expires.After(time.Now()) {
@@ -149,8 +155,26 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 
-	parsed := s.parser.Parse(raw)
-	scored := s.ranker.Search(s.index, parsed.Terms, 30)
+	var scored []ranking.ScoredDoc
+	queryTerms := append([]string(nil), parsed.Terms...)
+	if parsed.HasPhrases {
+		var phraseDocIDs []uint32
+		for i, phrase := range parsed.Phrases {
+			matched := s.index.MatchPhrase(phrase)
+			if i == 0 {
+				phraseDocIDs = matched
+			} else {
+				phraseDocIDs = intersectDocIDs(phraseDocIDs, matched)
+			}
+			queryTerms = append(queryTerms, phrase...)
+		}
+		if len(parsed.Terms) > 0 {
+			phraseDocIDs = intersectDocIDs(phraseDocIDs, matchingDocIDs(s.index, parsed.Terms))
+		}
+		scored = s.ranker.ScoreCandidates(s.index, phraseDocIDs, queryTerms, 30)
+	} else {
+		scored = s.ranker.Search(s.index, parsed.Terms, 30)
+	}
 
 	start := (page - 1) * 10
 	if start > len(scored) {
@@ -164,7 +188,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	results := make([]searchResult, 0, end-start)
 	for _, result := range scored[start:end] {
 		// Use safe HTML highlighted snippets (Section 5.6)
-		snip := snippet.Generate(result.Document.Snippet, parsed.Terms, snippet.DefaultOptions())
+		snip := snippet.Generate(result.Document.Snippet, queryTerms, snippet.DefaultOptions())
 		results = append(results, searchResult{
 			ID:      result.ExternalID,
 			Title:   html.EscapeString(result.Document.Title),
@@ -180,6 +204,36 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 
 	writeJSON(w, response)
+}
+
+func intersectDocIDs(a, b []uint32) []uint32 {
+	matches := make(map[uint32]struct{}, len(b))
+	for _, id := range b {
+		matches[id] = struct{}{}
+	}
+
+	intersection := make([]uint32, 0, len(a))
+	for _, id := range a {
+		if _, ok := matches[id]; ok {
+			intersection = append(intersection, id)
+		}
+	}
+	return intersection
+}
+
+func matchingDocIDs(idx *index.MemoryIndex, terms []string) []uint32 {
+	matches := make(map[uint32]struct{})
+	for _, term := range terms {
+		for _, posting := range idx.GetPostings(term) {
+			matches[posting.DocID] = struct{}{}
+		}
+	}
+
+	docIDs := make([]uint32, 0, len(matches))
+	for id := range matches {
+		docIDs = append(docIDs, id)
+	}
+	return docIDs
 }
 
 func (s *Server) suggest(w http.ResponseWriter, r *http.Request) {

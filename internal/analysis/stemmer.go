@@ -175,11 +175,14 @@ func (ps *PorterStemmer) Stem(word string) string {
 	// Step 4
 	n = len(s)
 	step4Suffixes := []string{
-		"al", "ance", "ence", "er", "ic", "able", "ible", "ant", "ement",
+		"ion", "al", "ance", "ence", "er", "ic", "able", "ible", "ant", "ement",
 		"ment", "ent", "ou", "ism", "ate", "iti", "ous", "ive", "ize",
 	}
 	for _, suffix := range step4Suffixes {
 		if strings.HasSuffix(string(s), suffix) {
+			if suffix == "ion" && (n <= len(suffix) || (s[n-len(suffix)-1] != 's' && s[n-len(suffix)-1] != 't')) {
+				continue
+			}
 			stem := s[:n-len(suffix)]
 			if measure(stem) > 1 {
 				s = stem

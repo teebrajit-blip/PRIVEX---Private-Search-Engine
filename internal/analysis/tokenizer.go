@@ -1,5 +1,7 @@
 package analysis
 
+import "strings"
+
 // Token represents a single token extracted from text, along with its 1-based sequential position.
 type Token struct {
 	Term     string
@@ -32,6 +34,11 @@ func isAlphanumeric(r rune) bool {
 func (t *Tokenizer) Tokenize(text string) []Token {
 	var tokens []Token
 	runes := []rune(text)
+	runeOffsets := make([]int, 0, len(runes)+1)
+	for offset := range text {
+		runeOffsets = append(runeOffsets, offset)
+	}
+	runeOffsets = append(runeOffsets, len(text))
 	n := len(runes)
 	pos := uint32(1)
 
@@ -65,11 +72,11 @@ func (t *Tokenizer) Tokenize(text string) []Token {
 			}
 		}
 
-		tokenStr := string(runes[start:i])
+		tokenStr := strings.ToLower(string(runes[start:i]))
 		tokens = append(tokens, Token{
 			Term:     tokenStr,
 			Position: pos,
-			Offset:   start,
+			Offset:   runeOffsets[start],
 		})
 		pos++
 	}

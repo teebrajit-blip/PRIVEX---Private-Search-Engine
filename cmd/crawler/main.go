@@ -108,6 +108,6 @@ func main() {
 		time.Sleep(cfg.DefaultDelay)
 	}
 
-	fmt.Printf("\nCrawl complete. Successfully indexed %d pages. Recorded %d link edges.\n",
+	fmt.Printf("\nCrawl complete. Successfully extracted %d pages. Recorded %d link edges.\n",
 		pagesCrawled, graph.EdgeCount())
 }

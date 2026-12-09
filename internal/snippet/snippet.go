@@ -28,6 +28,9 @@ func Generate(body string, queryTerms []string, opts Options) string {
 	if len(body) == 0 {
 		return ""
 	}
+	if opts.MaxLength <= 0 {
+		opts.MaxLength = DefaultOptions().MaxLength
+	}
 
 	bodyLower := strings.ToLower(body)
 
@@ -45,8 +48,7 @@ func Generate(body string, queryTerms []string, opts Options) string {
 		}
 	}
 
-	if bestStart == -1 {
-		// No direct match found, take the beginning
+	if bestStart == -1 || len(body) <= opts.MaxLength {
 		bestStart = 0
 	} else {
 		// Provide slight leading context (approx 30 chars before term)
